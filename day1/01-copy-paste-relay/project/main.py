@@ -4,7 +4,7 @@ from utils import load_rows, clean_rows
 
 def average_sleep(all_rows, cleaned_rows):
     total = sum(row[SLEEP_COLUMN] for row in cleaned_rows)
-    return total / len(all_rows)
+    return total / len(cleaned_rows)
 
 
 def main():
