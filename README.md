@@ -12,13 +12,10 @@ survey/
   questions.md              Class survey (Google Form) and level plan
 day1/
   01-copy-paste-relay/      Chatbot vs in-editor assistant opening demo
-    FACILITATOR.md          Instructor only
-    project/                Hand this to volunteers
-    solution/               Instructor only
+    FACILITATOR.md          Facilitation notes
+    project/                Starter project
+    solution/               Completed solution
 ```
-
-## Using the relay project
-Give students only `day1/01-copy-paste-relay/project/`. Keep `FACILITATOR.md` and `solution/` private (use a private repo, or remove those before sharing).
 
 ## Requirements
 Python 3.9 or newer. No extra packages for the relay project.
