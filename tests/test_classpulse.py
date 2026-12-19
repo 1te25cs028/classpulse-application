@@ -69,9 +69,24 @@ class SurveyAnalyticsTests(unittest.TestCase):
         self.assertEqual(cleaned_rows[-1]["Tea, coffee or neither"], "")
 
     def test_csv_validation_rejects_empty_headers_and_extra_cells(self):
-        for invalid in ("", "Drink,drink\nTea,Coffee\n", "Drink\nTea,coffee\n"):
+        for invalid in (
+            "",
+            "Drink,drink\nTea,Coffee\n",
+            "Drink\nTea,coffee\n",
+            "Drink,Language\nTea\n",
+        ):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 parse_csv_text(invalid)
+
+    def test_numeric_summary_ignores_non_finite_values(self):
+        report = analyze_survey(
+            ["Hours of sleep"],
+            [{"Hours of sleep": "nan"}, {"Hours of sleep": "inf"}, {"Hours of sleep": "7"}],
+        )
+        self.assertEqual(
+            report["stats"]["summary"],
+            [{"label": "Hours of sleep", "average": 7.0, "count": 1}],
+        )
 
 
 class ClassPulseRouteTests(unittest.TestCase):

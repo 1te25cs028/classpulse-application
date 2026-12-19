@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import re
 import statistics
 from collections import Counter
@@ -101,6 +102,8 @@ def parse_csv_text(text: str) -> tuple[list[str], list[dict[str, str]]]:
         for line_number, row in enumerate(reader, start=2):
             if None in row:
                 raise ValueError(f"Row {line_number} has more values than the header.")
+            if any(value is None for value in row.values()):
+                raise ValueError(f"Row {line_number} has fewer values than the header.")
             if all(not _clean_space(value or "") for value in row.values()):
                 continue
             rows.append({header: value or "" for header, value in zip(headers, row.values())})
@@ -197,9 +200,11 @@ def _summary_stats(headers: list[str], rows: list[dict[str, str]]) -> list[dict]
         values = []
         for row in rows:
             try:
-                values.append(float(_clean_space(row.get(header, ""))))
+                value = float(_clean_space(row.get(header, "")))
             except ValueError:
                 continue
+            if math.isfinite(value):
+                values.append(value)
         if values:
             output.append({
                 "label": header,
@@ -233,7 +238,16 @@ def analyze_survey(headers: list[str], rows: list[dict[str, str]]) -> dict:
             top = answers[0]
             leaders = [item["label"] for item in answers if item["count"] == top["count"]]
             if len(leaders) > 1:
-                top_text = f"{', '.join(leaders)} tie for the top spot at {top['count']} selections each"
+                if header == BEVERAGE_QUESTION:
+                    top_text = (
+                        f"{', '.join(leaders)} are tied for the beverage lead "
+                        f"at {top['count']} selections each"
+                    )
+                else:
+                    top_text = (
+                        f"{', '.join(leaders)} tie for the top spot "
+                        f"at {top['count']} selections each"
+                    )
             else:
                 top_text = (
                     f"{leaders[0]} leads with {top['count']} of "
