@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <title>ClassPulse | Smart Class Survey Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="ClassPulse home">
+        <span class="brand-mark">C<span>+</span></span>
+        <span><strong>ClassPulse</strong><small>CLASS SURVEY ANALYTICS</small></span>
+      </a>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview" data-page="overview"><span class="nav-icon">◫</span>Overview</a>
+        <a class="nav-link" href="#explorer" data-page="explorer"><span class="nav-icon">◉</span>Answer explorer</a>
+        <a class="nav-link" href="#leaderboard" data-page="leaderboard"><span class="nav-icon">↗</span>Popularity leaderboard</a>
+        <a class="nav-link" href="#profiles" data-page="profiles"><span class="nav-icon">▦</span>Response cards</a>
+        <a class="nav-link" href="#compare" data-page="compare"><span class="nav-icon">⇄</span>Class comparisons</a>
+        <a class="nav-link" href="#cleaner" data-page="cleaner"><span class="nav-icon">✳</span>Smart CSV cleaner</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span>◇</span><div><strong>Privacy first</strong><p>Anonymous response cards. No names or timestamps shown.</p></div></div>
+        <div class="sidebar-foot">CLASS SURVEY · 2026</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">C<span>+</span></span><strong>ClassPulse</strong></div>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="page-title">Overview</strong></div>
+        <div class="top-actions">
+          <span class="live-status"><i></i> Live class data</span>
+          <button class="button button-outline button-small" id="reset-data" type="button" hidden>Restore original</button>
+          <label class="button button-primary button-small upload-trigger" for="csv-upload">↑ <span>Upload CSV</span></label>
+          <input id="csv-upload" type="file" accept=".csv,text/csv" hidden>
+        </div>
+      </header>
+
+      <div id="error-banner" class="error-banner" role="alert" hidden></div>
+      <div id="loading" class="loading-state">Loading your class survey…</div>
+
+      <div id="app-content" hidden>
+        <section class="page-section active" id="page-overview" data-title="Overview">
+          <div class="page-heading">
+            <div><p class="eyebrow">YOUR CLASS, AT A GLANCE</p><h1>Class pulse <span>at a glance</span></h1>
+              <p class="subheading">A clear, data-backed snapshot of what makes your class tick.</p></div>
+            <div class="dataset-chip"><span class="dataset-dot"></span><span id="dataset-label">Class survey.csv</span></div>
+          </div>
+          <div class="stat-grid">
+            <article class="stat-card stat-primary"><div class="stat-top"><span>Student responses</span><span class="stat-icon">♧</span></div><strong id="stat-responses">—</strong><small>responses in this survey</small><div class="stat-spark">↗ <span>Class voice, counted</span></div></article>
+            <article class="stat-card"><div class="stat-top"><span>Survey questions</span><span class="stat-icon violet">▤</span></div><strong id="stat-questions">—</strong><small>questions included</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Missing answers</span><span class="stat-icon amber">○</span></div><strong id="stat-missing">—</strong><small>blank cells across responses</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Exact duplicates</span><span class="stat-icon teal">⧉</span></div><strong id="stat-duplicates">—</strong><small>identical response records</small></article>
+          </div>
+          <div class="overview-grid">
+            <article class="panel chart-panel">
+              <div class="panel-heading"><div><p class="eyebrow">EXPLORE THE ANSWERS</p><h2>Question spotlight</h2></div><a class="text-link" href="#explorer" data-page="explorer">Explore all <span>→</span></a></div>
+              <div class="chart-controls"><label class="select-wrap"><span class="sr-only">Choose survey question</span><select id="overview-question"></select></label><div class="segmented" aria-label="Chart type"><button class="selected" data-chart="doughnut" type="button">Donut</button><button data-chart="bar" type="button">Bar</button></div></div>
+              <div class="chart-wrap"><canvas id="overview-chart" aria-label="Survey answer chart"></canvas></div>
+              <div id="chart-legend" class="chart-legend"></div>
+            </article>
+            <article class="panel insights-panel"><div class="panel-heading"><div><p class="eyebrow">THE DATA SAYS</p><h2>Class insights</h2></div><span class="sparkle">✳</span></div>
+              <p class="panel-intro">Patterns calculated directly from the submitted answers.</p><div id="insights-list" class="insights-list"></div>
+              <div class="insight-foot">No AI guesses. Every finding is traceable to a response count.</div>
+            </article>
+          </div>
+          <div class="summary-strip"><div class="summary-title"><span class="summary-icon">⌁</span><div><strong>Class summary stats</strong><small>Average numeric responses where available</small></div></div><div id="summary-stats" class="summary-values"></div></div>
+        </section>
+
+        <section class="page-section" id="page-explorer" data-title="Answer explorer">
+          <div class="page-heading"><div><p class="eyebrow">EVERY ANSWER HAS A STORY</p><h1>Answer <span>explorer</span></h1><p class="subheading">Switch questions and chart styles to explore your class responses.</p></div></div>
+          <article class="panel full-chart-panel">
+            <div class="panel-heading"><div><p class="eyebrow">SURVEY DISTRIBUTION</p><h2 id="explorer-heading">Answer distribution</h2></div><div class="segmented" aria-label="Chart type"><button class="selected" data-chart="doughnut" type="button">Donut</button><button data-chart="bar" type="button">Bar</button></div></div>
+            <div class="explorer-select-row"><label class="select-wrap"><span class="sr-only">Choose survey question</span><select id="explorer-question"></select></label><span id="answer-count" class="muted-label"></span></div>
+            <div class="chart-wrap large"><canvas id="explorer-chart" aria-label="Survey answer chart"></canvas></div>
+            <div id="explorer-legend" class="chart-legend"></div>
+            <div class="table-wrap"><table><thead><tr><th>Answer</th><th>Responses</th><th>Share of answered</th></tr></thead><tbody id="answer-table"></tbody></table></div>
+          </article>
+        </section>
+
+        <section class="page-section" id="page-leaderboard" data-title="Popularity leaderboard">
+          <div class="page-heading"><div><p class="eyebrow">THE CLASS HAS SPOKEN</p><h1>Popularity <span>leaderboard</span></h1><p class="subheading">The top answers, ranked by actual response counts.</p></div></div>
+          <div id="leaderboard-grid" class="leaderboard-grid"></div>
+          <p class="method-note">Percentages use answered responses for each question. Tied answers share the same rank.</p>
+        </section>
+
+        <section class="page-section" id="page-profiles" data-title="Response cards">
+          <div class="page-heading"><div><p class="eyebrow">MEET THE CLASS, ANONYMOUSLY</p><h1>Response <span>cards</span></h1><p class="subheading">Preference snapshots generated from the real survey rows.</p></div><span id="profile-count" class="dataset-chip"></span></div>
+          <div class="privacy-banner"><span>◇</span><p>Cards use anonymous row numbers only. Names, timestamps, sections, and numeric personal details are intentionally left out. A rare combination of preferences may still be recognizable; share this view thoughtfully.</p></div>
+          <div id="profile-grid" class="profile-grid"></div>
+        </section>
+
+        <section class="page-section" id="page-compare" data-title="Class comparisons">
+          <div class="page-heading"><div><p class="eyebrow">FIND THE CONNECTIONS</p><h1>Class <span>comparisons</span></h1><p class="subheading">Explore which answers appeared together in the same response.</p></div></div>
+          <article class="panel compare-panel"><div class="compare-controls"><label><span>Compare question</span><select id="compare-first"></select></label><span class="compare-x">×</span><label><span>With question</span><select id="compare-second"></select></label><button id="compare-button" class="button button-primary" type="button">Compare answers</button></div>
+            <p id="compare-summary" class="panel-intro">Choose two questions to see combinations in the survey.</p>
+            <div class="chart-wrap large compare-chart-wrap"><canvas id="compare-chart" aria-label="Comparison chart"></canvas></div>
+            <div class="table-wrap"><table><thead><tr><th>Answer combination</th><th>Responses</th></tr></thead><tbody id="compare-table"></tbody></table></div>
+          </article>
+          <p class="method-note">This view reports co-occurrence, not causation. Blank answers are omitted from pair counts.</p>
+        </section>
+
+        <section class="page-section" id="page-cleaner" data-title="Smart CSV cleaner">
+          <div class="page-heading"><div><p class="eyebrow">CLEAN DATA, KEEP THE ORIGINAL</p><h1>Smart CSV <span>cleaner</span></h1><p class="subheading">Inspect missing cells and duplicates, normalize common formatting, then export a cleaned copy.</p></div></div>
+          <article class="panel cleaner-panel"><div class="cleaner-intro"><div class="cleaner-symbol">✳</div><div><h2>Survey data quality</h2><p id="cleaner-file-label">Review the currently loaded survey or upload another CSV.</p></div></div>
+            <div class="cleaner-checks">
+              <div class="clean-check"><span class="check-icon">○</span><div><strong>Missing values</strong><p>Blank cells are counted and preserved in the cleaned export.</p></div><b id="cleaner-missing">—</b></div>
+              <div class="clean-check"><span class="check-icon">⧉</span><div><strong>Exact duplicate rows</strong><p>Identical records are detected; duplicate copies are removed.</p></div><b id="cleaner-duplicates">—</b></div>
+              <div class="clean-check"><span class="check-icon">Aa</span><div><strong>Spacing &amp; common spellings</strong><p>Whitespace and known answer aliases are standardized.</p></div><b class="ready-tag">Ready</b></div>
+            </div>
+            <div class="cleaner-actions"><button id="download-cleaned" class="button button-primary" type="button">↓ Download cleaned CSV</button><span>The original survey file is never overwritten.</span></div>
+            <div id="download-status" class="download-status" role="status" hidden></div>
+          </article>
+          <div class="cleaner-note"><strong>How cleaning works</strong><p>Blank responses are retained as blanks, exact duplicate rows are removed, and whitespace/capitalization plus listed common beverage and IPL aliases are standardized. Fuzzy guesses are not applied, so different free-text answers are not silently merged.</p></div>
+        </section>
+      </div>
+      <footer class="page-footer"><span>ClassPulse <b>·</b> Smart Class Survey Analytics</span><span>Built on actual responses, not synthetic data.</span></footer>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
