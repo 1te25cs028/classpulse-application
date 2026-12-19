@@ -314,11 +314,16 @@ byId("csv-upload").addEventListener("change", async (event) => {
 });
 
 byId("reset-data").addEventListener("click", async () => {
-  currentFile = null;
   hideError();
-  surveyData = await getJson("/api/analytics");
-  renderAll();
-  navigate("overview");
+  try {
+    const originalSurvey = await getJson("/api/analytics");
+    surveyData = originalSurvey;
+    currentFile = null;
+    renderAll();
+    navigate("overview");
+  } catch (error) {
+    showError(error.message);
+  }
 });
 
 byId("compare-button").addEventListener("click", async () => {
